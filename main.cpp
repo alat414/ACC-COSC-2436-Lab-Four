@@ -3,7 +3,7 @@
 // The purpose of this bank and teller simulation is to help a bank manager to make an informed
 // decision on how many tellers to hire at a branch with longer than desired wait times.
 
-#include <iostream>
+#include <iostream>/*
 #include <variant>
 #include <vector>
 #include <queue>
@@ -268,6 +268,27 @@ int main() {
     cout << "Time waiting with 3 tellers: " << bankSim.maxTellerBusyTime(3) << endl;
     cout << "Time waiting with 4 tellers: " << bankSim.maxTellerBusyTime(4) << endl;
     cout << "Time waiting with 5 tellers: " << bankSim.maxTellerBusyTime(5) << endl;
+
+    return 0;
+}
+
+*/
+
+int main() {
+    long cpp_version = __cplusplus;
+    std::cout << "C++ Standard Version: " << cpp_version << std::endl;
+
+    if (cpp_version >= 202002L) {
+        std::cout << "Using C++20 or later." << std::endl;
+    } else if (cpp_version >= 201703L) {
+        std::cout << "Using C++17 or later." << std::endl;
+    } else if (cpp_version >= 201402L) {
+        std::cout << "Using C++14 or later." << std::endl;
+    } else if (cpp_version >= 201103L) {
+        std::cout << "Using C++11 or later." << std::endl;
+    } else {
+        std::cout << "Using an older C++ standard." << std::endl;
+    }
 
     return 0;
 }
