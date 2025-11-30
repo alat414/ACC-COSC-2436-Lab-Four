@@ -64,7 +64,15 @@ struct CompareEvent
     bool operator()(const Event & e1, const Event & e2) 
     {
         // TODO: Create a min heap by replacing true with a boolean expression. Hint: Consult std::priority_queue.
-        return true;
+
+        std::priority_queue<int, vector<int>, greater<int>> teller;
+
+        cout << "Elements from top to bottom\n";
+        while (!teller.empty())
+        {
+            cout << teller.top() << " \n";
+            teller.pop();
+        }
     }
 };
 
@@ -75,39 +83,39 @@ struct CompareEvent
 //       teller activity as events are processed.
 class Teller 
 {
-private:
-    // Optional is an ADT that either holds nothing when the teller isn't
-    // busy, represented by nullopt, or a time value of when the teller
-    // started working.
-    optional<Time> startBusy;
-    // Accumulated busy time for the teller.
-    Time elapsedTimeBusy;
+    private:
+        // Optional is an ADT that either holds nothing when the teller isn't
+        // busy, represented by nullopt, or a time value of when the teller
+        // started working.
+        optional<Time> startBusy;
+        // Accumulated busy time for the teller.
+        Time elapsedTimeBusy;
 
-public:
-    Teller() : startBusy(nullopt), elapsedTimeBusy(0) {}
+    public:
+        Teller() : startBusy(nullopt), elapsedTimeBusy(0) {}
 
-    bool isAvailable() 
-    {
-        return !startBusy.has_value();
-    }
+        bool isAvailable() 
+        {
+            return !startBusy.has_value();
+        }
 
-    void startWork(Time currentTime) 
-    {
-        startBusy = currentTime;
-    }
+        void startWork(Time currentTime) 
+        {
+            startBusy = currentTime;
+        }
 
-    void stopWork(Time currentTime) 
-    {
-        Time elapsedTime = currentTime - startBusy.value();
-        elapsedTimeBusy += elapsedTime;
-        startBusy = nullopt;
-    }
+        void stopWork(Time currentTime) 
+        {
+            Time elapsedTime = currentTime - startBusy.value();
+            elapsedTimeBusy += elapsedTime;
+            startBusy = nullopt;
+        }
 
-    // Returns the final elapsed time a teller has been working after the simulation is finished.
-    Time elapsedTimeWorking() 
-    {
-        return elapsedTimeBusy;
-    }
+        // Returns the final elapsed time a teller has been working after the simulation is finished.
+        Time elapsedTimeWorking() 
+        {
+            return elapsedTimeBusy;
+        }
 };
 
 struct SimulationResults 
@@ -131,170 +139,171 @@ using SimulationInput = vector<ArrivalEvent>;
 
 class BankSim3000 
 {
-private:
-    // Input is stored locally to help restart the simulation for multiple tellers.
-    SimulationInput simulationInput;
-    // The event queue. Initially this is loaded with the simulation input.
-    EventQueue eventQueue;
-    // The bank line. Initially this is empty.
-    BankLine bankLine;
+    private:
+        // Input is stored locally to help restart the simulation for multiple tellers.
+        SimulationInput simulationInput;
+        // The event queue. Initially this is loaded with the simulation input.
+        EventQueue eventQueue;
+        // The bank line. Initially this is empty.
+        BankLine bankLine;
 
-    // One teller simulation state for each teller.
-    vector<Teller> tellers;
+        // One teller simulation state for each teller.
+        vector<Teller> tellers;
 
-    // Resets the tellers vector to the requested size and initialized to the default constructor.
-    void resetTellers(size_t tellerCount) 
-    {
-        if(tellerCount != tellers.size()) 
+        // Resets the tellers vector to the requested size and initialized to the default constructor.
+        void resetTellers(size_t tellerCount) 
         {
-            tellers.reserve(tellerCount);
-        }
-
-        tellers.clear();
-
-        for(size_t i=0; i<tellerCount; ++i) 
-        {
-            tellers.emplace_back();
-        }
-    }
-
-    // Clears the bank line.
-    void clearBankLine() 
-    {
-        assert(bankLine.empty()); // It should already be cleared after a complete simulation run.
-        while(!bankLine.empty()) 
-        {
-            bankLine.pop();
-        }
-    }
-
-    // Clears the event queue and initializes it to our input data.
-    void setupEventQueue() 
-    {
-        assert(eventQueue.empty()); // Should also already be empty after a complete simulation.
-        while(!eventQueue.empty()) 
-        {
-            eventQueue.pop();
-        }
-
-        // TODO: Load all the input data from simulationInput into the event priority queue.
-    }
-
-    // Sets up the simulation for the given number of tellers.
-    void setupSimulation(size_t tellerCount) 
-    {
-        if(tellerCount < MIN_TELLERS) 
-        {
-            throw invalid_argument("Teller count must >= 1");
-        }
-        if(tellerCount > MAX_TELLERS) 
-        {
-            throw invalid_argument("Teller count must be <= 5");
-        }
-
-        setupEventQueue();
-
-        resetTellers(tellerCount);
-
-        clearBankLine();
-    }
-
-    // Processes either an arrival or a departure event.
-    void processEvent(Time currentTime, const Event & e) 
-    {
-        if(holds_alternative<ArrivalEvent>(e)) 
-        {
-            ArrivalEvent arrivalEvent = get<ArrivalEvent>(e);
-            processArrival(currentTime, arrivalEvent);
-        } 
-        else 
-        {
-            assert(holds_alternative<DepartureEvent>(e));
-            DepartureEvent departureEvent = get<DepartureEvent>(e);
-            processDeparture(currentTime, departureEvent);
-        }
-    }
-
-    // Helper used by processArrival.
-    // Returns the index of an available teller or nullopt if all are busy.
-    optional<size_t> searchAvailableTellers() 
-    {
-        for(size_t i=0; i<tellers.size(); ++i) 
-        {
-            if(tellers[i].isAvailable()) 
+            if(tellerCount != tellers.size()) 
             {
-                return i;
+                tellers.reserve(tellerCount);
+            }
+
+            tellers.clear();
+
+            for(size_t i=0; i<tellerCount; ++i) 
+            {
+                tellers.emplace_back();
             }
         }
-        return nullopt;
-    }
 
-    // Process arrival events.
-    //
-    // If teller is not available or the bank line is full then we're busy,
-    // place customer at the end of the bank line. Otherwise, we weren't
-    // busy so start teller work and add a new departure event to the event queue.
-    void processArrival(Time currentTime, const ArrivalEvent& arrivalEvent) 
-    {
-        auto teller = searchAvailableTellers();
-
-        bool is_teller_available = teller.has_value();
-
-        // TODO: Process an arrival event. Don't forget to set a teller to busy if they aren't.
-    }
-
-    // Process departure events.
-    //
-    // If bank line is empty then the teller should stop working.
-    // Otherwise, take the next customer off the bank line and enqueue a new departure
-    // event into the event priority queue.
-    void processDeparture(Time currentTime, const DepartureEvent& departureEvent) 
-    {
-        size_t tellerIndex = departureEvent.tellerIndex;
-
-        // TODO: Process a departure event. Don't forget to set a teller to not-working if they are.
-    }
-
-    // Runs the simulation.
-    void runSimulation() 
-    {
-        while(!eventQueue.empty()) {
-            // Remove event.
-            Event e = eventQueue.top();
-            eventQueue.pop();
-
-            processEvent(get_event_time(e), e);
-        }
-    }
-
-    SimulationResults gatherResults() 
-    {
-        // Transform is like map in more functional languages. It takes an input vector and fills
-        // a new vector with the results of the given lambda function passed as a parameter.
-        vector<Time> elapsedTimeBusy(tellers.size());
-        transform(tellers.begin(), tellers.end(), elapsedTimeBusy.begin(), [](auto teller) 
+        // Clears the bank line.
+        void clearBankLine() 
         {
-            return teller.elapsedTimeWorking();
-        });
+            assert(bankLine.empty()); // It should already be cleared after a complete simulation run.
+            while(!bankLine.empty()) 
+            {
+                bankLine.pop();
+            }
+        }
 
-        return SimulationResults {elapsedTimeBusy};
-    }
+        // Clears the event queue and initializes it to our input data.
+        void setupEventQueue() 
+        {
+            assert(eventQueue.empty()); // Should also already be empty after a complete simulation.
+            while(!eventQueue.empty()) 
+            {
+                eventQueue.pop();
+            }
 
-public:
+            // TODO: Load all the input data from simulationInput into the event priority queue.
+        }
 
-    BankSim3000(SimulationInput simulationInput) : simulationInput(simulationInput) { }
+        // Sets up the simulation for the given number of tellers.
+        void setupSimulation(size_t tellerCount) 
+        {
+            if(tellerCount < MIN_TELLERS) 
+            {
+                throw invalid_argument("Teller count must >= 1");
+            }
+            if(tellerCount > MAX_TELLERS) 
+            {
+                throw invalid_argument("Teller count must be <= 5");
+            }
 
-    Time maxTellerBusyTime(size_t tellerCount) 
-    {
-        setupSimulation(tellerCount);
+            setupEventQueue();
 
-        runSimulation();
+            resetTellers(tellerCount);
 
-        return gatherResults().maxTellerBusyTime();
-    }
-};
+            clearBankLine();
+        }
 
-int main() {
+        // Processes either an arrival or a departure event.
+        void processEvent(Time currentTime, const Event & e) 
+        {
+            if(holds_alternative<ArrivalEvent>(e)) 
+            {
+                ArrivalEvent arrivalEvent = get<ArrivalEvent>(e);
+                processArrival(currentTime, arrivalEvent);
+            } 
+            else 
+            {
+                assert(holds_alternative<DepartureEvent>(e));
+                DepartureEvent departureEvent = get<DepartureEvent>(e);
+                processDeparture(currentTime, departureEvent);
+            }
+        }
+
+        // Helper used by processArrival.
+        // Returns the index of an available teller or nullopt if all are busy.
+        optional<size_t> searchAvailableTellers() 
+        {
+            for(size_t i=0; i<tellers.size(); ++i) 
+            {
+                if(tellers[i].isAvailable()) 
+                {
+                    return i;
+                }
+            }
+            return nullopt;
+        }
+
+        // Process arrival events.
+        //
+        // If teller is not available or the bank line is full then we're busy,
+        // place customer at the end of the bank line. Otherwise, we weren't
+        // busy so start teller work and add a new departure event to the event queue.
+        void processArrival(Time currentTime, const ArrivalEvent& arrivalEvent) 
+        {
+            auto teller = searchAvailableTellers();
+
+            bool is_teller_available = teller.has_value();
+
+            // TODO: Process an arrival event. Don't forget to set a teller to busy if they aren't.
+        }
+
+        // Process departure events.
+        //
+        // If bank line is empty then the teller should stop working.
+        // Otherwise, take the next customer off the bank line and enqueue a new departure
+        // event into the event priority queue.
+        void processDeparture(Time currentTime, const DepartureEvent& departureEvent) 
+        {
+            size_t tellerIndex = departureEvent.tellerIndex;
+
+            // TODO: Process a departure event. Don't forget to set a teller to not-working if they are.
+        }
+
+        // Runs the simulation.
+        void runSimulation() 
+        {
+            while(!eventQueue.empty()) {
+                // Remove event.
+                Event e = eventQueue.top();
+                eventQueue.pop();
+
+                processEvent(get_event_time(e), e);
+            }
+        }
+
+        SimulationResults gatherResults() 
+        {
+            // Transform is like map in more functional languages. It takes an input vector and fills
+            // a new vector with the results of the given lambda function passed as a parameter.
+            vector<Time> elapsedTimeBusy(tellers.size());
+            transform(tellers.begin(), tellers.end(), elapsedTimeBusy.begin(), [](auto teller) 
+            {
+                return teller.elapsedTimeWorking();
+            });
+
+            return SimulationResults {elapsedTimeBusy};
+        }
+
+    public:
+
+        BankSim3000(SimulationInput simulationInput) : simulationInput(simulationInput) { }
+
+        Time maxTellerBusyTime(size_t tellerCount) 
+        {
+            setupSimulation(tellerCount);
+
+            runSimulation();
+
+            return gatherResults().maxTellerBusyTime();
+        }
+    };
+
+int main() 
+{
     // Do not change the input.
     SimulationInput SimulationInput00 = {{20, 6}, {22, 4}, {23, 2}, {30, 3}};
 
