@@ -274,21 +274,17 @@ int main() {
 
 */
 
+#include <iostream>
+#include <version>
+
 int main() {
-    long cpp_version = __cplusplus;
-    std::cout << "C++ Standard Version: " << cpp_version << std::endl;
-
-    if (cpp_version >= 202002L) {
-        std::cout << "Using C++20 or later." << std::endl;
-    } else if (cpp_version >= 201703L) {
-        std::cout << "Using C++17 or later." << std::endl;
-    } else if (cpp_version >= 201402L) {
-        std::cout << "Using C++14 or later." << std::endl;
-    } else if (cpp_version >= 201103L) {
-        std::cout << "Using C++11 or later." << std::endl;
-    } else {
-        std::cout << "Using an older C++ standard." << std::endl;
-    }
-
+    std::cout << "C++ version: " << __cplusplus << std::endl;
+    
+    #if __has_include(<print>)
+        std::cout << "C++23 <print> is available!" << std::endl;
+    #else
+        std::cout << "C++23 <print> is NOT available" << std::endl;
+    #endif
+    
     return 0;
 }
