@@ -66,15 +66,10 @@ struct CompareEvent
     {
         // TODO: Create a min heap by replacing true with a boolean expression. Hint: Consult std::priority_queue.
 
-        std::priority_queue<int, vector<int>, greater<int>> teller;
+        Time time_one = get_event_time(e1);
+        Time time_two = get_event_time(e2);
 
-        cout << "Elements from top to bottom\n";
-        while (!teller.empty())
-        {
-            cout << teller.top() << " \n";
-            teller.pop();
-        }
-        return true;
+        return time_one > time_two;
     }
 };
 
