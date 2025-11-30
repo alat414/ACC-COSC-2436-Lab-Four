@@ -32,9 +32,9 @@ addition of a vector for tracking multiple tellers and a teller index added to t
 event; so that we can know which teller is being departed from during event processing.
     Also, methods were added to the teller class to easily track how busy they are. Also note
 that we are tracking teller busy time instead of customer wait time under the assumption
-that these two values are directly proportional to each other. Your task is to finish the
-implementation wherever there are TODOs, run the simulation, then answer the questions
-in part 2.
+that these two values are directly proportional to each other. 
+    Your task is to finish the implementation wherever there are TODOs, run the simulation, 
+then answer the questions in part 2.
 
 Part 2: Short Answer Questions
 You may include these in the main file as comments if you’d like to just turn in one file.
