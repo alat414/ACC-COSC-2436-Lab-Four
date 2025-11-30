@@ -9,6 +9,7 @@
 #include <queue>
 #include <cassert>
 #include <algorithm>
+#include <optional>
 
 using namespace std;
 
@@ -73,6 +74,7 @@ struct CompareEvent
             cout << teller.top() << " \n";
             teller.pop();
         }
+        return true;
     }
 };
 
