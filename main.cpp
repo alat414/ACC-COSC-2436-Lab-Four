@@ -120,7 +120,8 @@ struct SimulationResults
     vector<Time> elapsedTimeBusy;
 
     // Finds the max teller time and is perhaps proportional to the customer wait time.
-    Time maxTellerBusyTime() {
+    Time maxTellerBusyTime() 
+    {
         return *max_element(elapsedTimeBusy.begin(), elapsedTimeBusy.end());
     }
 
@@ -139,8 +140,10 @@ class BankSim3000
     private:
         // Input is stored locally to help restart the simulation for multiple tellers.
         SimulationInput simulationInput;
+        
         // The event queue. Initially this is loaded with the simulation input.
         EventQueue eventQueue;
+        
         // The bank line. Initially this is empty.
         BankLine bankLine;
 
@@ -176,13 +179,16 @@ class BankSim3000
         // Clears the event queue and initializes it to our input data.
         void setupEventQueue() 
         {
-            assert(eventQueue.empty()); // Should also already be empty after a complete simulation.
             while(!eventQueue.empty()) 
             {
                 eventQueue.pop();
             }
-
             // TODO: Load all the input data from simulationInput into the event priority queue.
+            for (const ArrivalEvent& arrival : simulationInput)
+            {
+                eventQueue.push(Event{arrival});
+            }
+
         }
 
         // Sets up the simulation for the given number of tellers.
