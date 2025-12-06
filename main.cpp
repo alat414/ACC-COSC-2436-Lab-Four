@@ -96,6 +96,16 @@ class Teller
             return !startBusy.has_value();
         }
 
+        void setBusy(Time busyTime)
+        {
+            startBusy = busyTime;
+        }
+
+        void setAvailable()
+        {
+            startBusy = nullopt;
+        }
+
         void startWork(Time currentTime) 
         {
             startBusy = currentTime;
@@ -188,7 +198,6 @@ class BankSim3000
             {
                 eventQueue.push(Event{arrival});
             }
-
         }
 
         // Sets up the simulation for the given number of tellers.
@@ -247,11 +256,40 @@ class BankSim3000
         // busy so start teller work and add a new departure event to the event queue.
         void processArrival(Time currentTime, const ArrivalEvent& arrivalEvent) 
         {
-            auto teller = searchAvailableTellers();
-
-            bool is_teller_available = teller.has_value();
+            auto availableTeller = searchAvailableTellers();
 
             // TODO: Process an arrival event. Don't forget to set a teller to busy if they aren't.
+            
+            if (!availableTeller.has_value())
+            {
+                if(bankLine.size() < MAX_TELLERS)
+                {
+                    bankLine.push(Customer{arrivalEvent});
+                    cout << "Teller line is busy, customer joins the queue\n";
+                }
+                else
+                {
+                    cout << "Queue line is full\n";
+                }
+            }
+            else
+            {
+                TellerIndex tellerIndex = availableTeller.value();
+
+                tellers[tellerIndex].setBusy(currentTime);
+
+                Time departureTime = currentTime + arrivalEvent.transactionTime;
+
+                DepartureEvent departureEvent{departureTime, tellerIndex};
+
+                eventQueue.push(Event{departureEvent});
+
+                cout << "Teller " << tellerIndex << " started attending the customer at time "
+                     << currentTime << " until " << departureTime << "\n";
+
+            }
+    
+
         }
 
         // Process departure events.
