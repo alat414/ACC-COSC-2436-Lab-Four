@@ -317,7 +317,7 @@ class BankSim3000
                 bankLine.pop();
 
                 cout << "Customer from queue assigned to teller " << displayIndex
-                     << " at time " << currentTime << "\n";
+                     << " at time: " << currentTime << "\n";
                 
                 processArrival(currentTime, nextCustomer.arrivalEvent);
             }
