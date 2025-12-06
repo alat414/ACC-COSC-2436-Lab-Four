@@ -286,7 +286,7 @@ class BankSim3000
 
                 eventQueue.push(Event{departureEvent});
 
-                cout << "\nTeller " << displayIndex << " started attending the customer at time "
+                cout << "Teller " << displayIndex << " started attending the customer at time "
                      << currentTime << " until " << departureTime << "\n";
 
             }
