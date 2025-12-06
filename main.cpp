@@ -276,6 +276,8 @@ class BankSim3000
             {
                 TellerIndex tellerIndex = availableTeller.value();
 
+                size_t displayIndex = tellerIndex + 1;
+
                 tellers[tellerIndex].setBusy(currentTime);
 
                 Time departureTime = currentTime + arrivalEvent.transactionTime;
@@ -357,7 +359,7 @@ class BankSim3000
 
             return gatherResults().maxTellerBusyTime();
         }
-    };
+};
 
 int main() 
 {
@@ -374,4 +376,6 @@ int main()
 
     return 0;
 }
+
+
 
