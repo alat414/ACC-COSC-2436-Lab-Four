@@ -286,7 +286,7 @@ class BankSim3000
 
                 eventQueue.push(Event{departureEvent});
 
-                cout << "Teller " << displayIndex << " started attending the customer at time "
+                cout << "\nTeller " << displayIndex << " started attending the customer at time "
                      << currentTime << " until " << departureTime << "\n";
 
             }
@@ -301,11 +301,13 @@ class BankSim3000
         {
             size_t tellerIndex = departureEvent.tellerIndex;
 
+            size_t displayIndex = tellerIndex + 1;
+
             // TODO: Process a departure event. Don't forget to set a teller to not-working if they are.
 
             tellers[tellerIndex].setAvailable();
 
-            cout << "Teller " << tellerIndex << " is now available " 
+            cout << "Teller " << displayIndex << " is now available " 
                  << currentTime << "\n";
             
             if (!bankLine.empty())
@@ -314,7 +316,7 @@ class BankSim3000
 
                 bankLine.pop();
 
-                cout << "Customer from queue assigned to teller " << tellerIndex
+                cout << "Customer from queue assigned to teller " << displayIndex
                      << " at time " << currentTime << "\n";
                 
                 processArrival(currentTime, nextCustomer.arrivalEvent);
