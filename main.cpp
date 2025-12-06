@@ -380,4 +380,44 @@ int main()
 }
 
 
+/*
+A. What number of tellers should the branch manager hire? Explain your reasoning using
+the results from the simulation.
 
+    With the given times, the manager should hire three tellers to avoid having customers
+wait in the queue. 
+
+B. What kind of simulation is this and why?
+
+    The simulation is a first in, first out queue. As the first customer who arrives, is the 
+    first to leave the teller line; the same applies to the waiting line. Of course, assuming
+    the process at the teller line is streamlined. 
+
+C. Why use the priority queue for the event queue and a regular queue for the bank
+line?
+
+    The priority queue is ordered by the most important hence the event is ordered by what's
+    most important, while the bank line is justified by whoever arrives first. 
+
+D. Can you think of any other problems, aside from banking, that an event
+simulation could solve? What values would it track?
+
+    Whenever commercial flights are lined up in the runway to take off, having an event simulation
+    could assist in having those flights with higher priority placed to takeoff quicker than 
+    others. 
+    Similarly, traffic lights could in a way detect which streets have higher volumes of traffic, hence
+    prioritize flowing the traffic for higher volumes of cars over smaller volumes.
+
+E. Sketch out in pseudo code how one would directly track the customer wait time
+instead of the teller busy time.
+
+F. The starter code always chooses the first teller that isn’t busy, could this effect
+the results of the simulation? What could be done instead?
+
+    The type of transactions the tellers are performing are not being considered. One transaction
+    could potentially take longer than others. Therefore, the flow of the customer traffic may be expedited
+    if a priority-like queue exists for those customers with simple requests versus those with more
+    processed requests. 
+    
+
+*/
