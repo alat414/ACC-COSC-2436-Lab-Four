@@ -370,11 +370,11 @@ int main()
 
     BankSim3000 bankSim(SimulationInput00);
 
-    cout << "Time waiting with 1 teller: " << bankSim.maxTellerBusyTime(1) << endl;
-    cout << "Time waiting with 2 tellers: " << bankSim.maxTellerBusyTime(2) << endl;
-    cout << "Time waiting with 3 tellers: " << bankSim.maxTellerBusyTime(3) << endl;
-    cout << "Time waiting with 4 tellers: " << bankSim.maxTellerBusyTime(4) << endl;
-    cout << "Time waiting with 5 tellers: " << bankSim.maxTellerBusyTime(5) << endl;
+    cout << "Time waiting with 1 teller: \n" << bankSim.maxTellerBusyTime(1) << endl;
+    cout << "Time waiting with 2 tellers: \n" << bankSim.maxTellerBusyTime(2) << endl;
+    cout << "Time waiting with 3 tellers: \n" << bankSim.maxTellerBusyTime(3) << endl;
+    cout << "Time waiting with 4 tellers: \n" << bankSim.maxTellerBusyTime(4) << endl;
+    cout << "Time waiting with 5 tellers: \n" << bankSim.maxTellerBusyTime(5) << endl;
 
     return 0;
 }
