@@ -411,6 +411,45 @@ simulation could solve? What values would it track?
 E. Sketch out in pseudo code how one would directly track the customer wait time
 instead of the teller busy time.
 
+class Customer
+{
+    Time arrivalTime;
+    Time serviceTime;
+    Time transactionTime;
+
+    Time getWaitTime()
+    {
+        return serviceTime - transactionTime; 
+    }
+}
+
+void processArrival (Time currentTime, const ArrivalEvent& arrivalEvent)
+{
+    if(teller_available)
+    {
+        customer.waitTime=0;
+        customer.serviceStartTime = currentTime;
+    }
+    else 
+    {
+        bankLine.push(customer);
+    }
+}
+
+void startServiceFromQueue (Time currentTime, Customer& customer)
+{
+    customer.serviceStartTime = currentTime;
+    customer.waitTime = currentTime - customer.arrivalTime;
+    
+    totalWait += customer.waitTime;
+
+    if(customer.waitTime > maxWaitTime)
+    {
+        maxWaitTime = customer.waitTime;
+    }
+}
+
+
 F. The starter code always chooses the first teller that isn’t busy, could this effect
 the results of the simulation? What could be done instead?
 
